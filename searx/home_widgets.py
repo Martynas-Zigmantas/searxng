@@ -19,6 +19,7 @@ can't be located, then the server's own public IP is used (same region for a
 home server).  Results are cached in memory for 6 hours per IP.
 """
 
+import datetime
 import hashlib
 import ipaddress
 import json
@@ -208,6 +209,8 @@ PHOTO_META_URL = "https://www.bing.com/HPImageArchive.aspx"
 PHOTO_MARKETS = ("en-GB", "en-US", "en-IN", "en-CA", "en-AU", "en-NZ")
 PHOTO_REFRESH = 6 * 3600
 PHOTO_POOL_MAX = 1000
+# only photos Bing ran in the last PHOTO_MAX_AGE_DAYS are shown (Martynas, 2026-11-30); the pool on disk keeps the rest
+PHOTO_MAX_AGE_DAYS = 12
 PHOTO_SIZES = {"wide": "1920x1080", "tall": "1080x1920"}
 _photo_lock = threading.Lock()
 _photo_state: dict = {"fetched": 0.0, "pool": None}
@@ -292,11 +295,18 @@ def _photo_pool() -> list[dict]:
         return _photo_state["pool"] or []
 
 
+def _recent(pool: list[dict]) -> list[dict]:
+    """The photos young enough to show (Bing ``startdate`` is ``YYYYMMDD``); never empty while the pool isn't."""
+    cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=PHOTO_MAX_AGE_DAYS)).strftime("%Y%m%d")
+    recent = [p for p in pool if re.fullmatch(r"\d{8}", str(p.get("date") or "")) and p["date"] >= cutoff]
+    return recent or pool[:1]
+
+
 def photo():
     """Today's photo the first time this browser asks for it (``?today=<id it was last given as today>``), then
     photo number ``n`` of this browser's shuffle (``?seed=``) of the rest of the pool.  Older pages only send
     ``?not=<last id>``: a random one that isn't that."""
-    pool = _photo_pool()
+    pool = _recent(_photo_pool())
     if not pool:
         return jsonify({"error": "photo unavailable"}), 502
     args = flask.request.args
@@ -328,7 +338,7 @@ def photo():
 def photo_image():
     pid = flask.request.args.get("id", "")
     size = PHOTO_SIZES.get(flask.request.args.get("s", "wide"), PHOTO_SIZES["wide"])
-    photo_meta = next((p for p in _photo_pool() if p["id"] == pid), None)
+    photo_meta = next((p for p in _recent(_photo_pool()) if p["id"] == pid), None)
     if not photo_meta:
         return flask.Response(status=404)
     path = os.path.join(_photo_dir(), f"{pid}_{size}.jpg")
@@ -358,7 +368,7 @@ def photo_image():
 
 
 def _prune_photos() -> None:
-    keep = {p["id"] for p in (_photo_state["pool"] or [])}
+    keep = {p["id"] for p in _recent(_photo_state["pool"] or [])}
     folder = _photo_dir()
     for name in os.listdir(folder):
         if name.endswith(".jpg") and name.rsplit("_", 1)[0] not in keep:
