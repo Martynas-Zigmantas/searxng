@@ -18,10 +18,26 @@ type News = {
   text: string;
   facts?: string[];
   links?: { label: string; url: string; icon: keyof typeof GLYPH; wide?: boolean }[];
-  visual?: "epistle-apps" | "epistle-linux";
+  visual?: "epistle-apps" | "epistle-linux" | "epistle-keys";
 };
 
 const NEWS: News[] = [
+  {
+    id: "2026-12-epistle-shared-mailbox-keys",
+    date: "December 2026",
+    title: "Shared mailboxes: everyone can read the sealed letters",
+    text: "Share an Epistle mailbox with your team and everyone on it can open its encrypted letters straight away. No key files to pass around, no passwords to swap: Epistle hands the mailbox’s key to each person, sealed so only they can open it.",
+    facts: [
+      "Works in the webmail, on Android and on Linux",
+      "Take someone off and the mailbox gets a fresh key",
+      "Moving from Proton? Bring your old key and your old letters open"
+    ],
+    links: [
+      { label: "Every Epistle update", url: "https://www.epistle.email/updates", icon: "globe", wide: true },
+      { label: "Get the apps", url: "https://epistle.email/app/", icon: "phone", wide: true }
+    ],
+    visual: "epistle-keys"
+  },
   {
     id: "2026-11-epistle-linux-accounts",
     date: "November 2026",
@@ -126,6 +142,14 @@ const visual = (kind: News["visual"], root: HTMLElement): string => {
     <span class="home-news-badge home-news-badge-l">${GLYPH.laptop}Linux</span>
     <span class="home-news-badge home-news-badge-r">Gmail · iCloud · IMAP</span>
     ${bubbles}
+  </div>`;
+  }
+  if (kind === "epistle-keys") {
+    // a sealed letter handing its key to the people who share the mailbox (static/img/whatsnew/shared-keys.svg)
+    const scene = esc(root.dataset.newsKeys ?? "");
+    return `<div class="home-news-hero home-news-hero-keys" style="background-image:url('${scene}')" aria-hidden="true">
+    <span class="home-news-badge home-news-badge-l">Shared mailboxes</span>
+    <span class="home-news-badge home-news-badge-r">Webmail · Android · Linux</span>
   </div>`;
   }
   if (kind !== "epistle-apps") return "";
