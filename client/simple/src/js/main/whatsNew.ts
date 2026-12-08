@@ -33,7 +33,7 @@ const NEWS: News[] = [
       "Moving from Proton? Bring your old key and your old letters open"
     ],
     links: [
-      { label: "Every Epistle update", url: "https://www.epistle.email/updates", icon: "globe", wide: true },
+      { label: "Read more", url: "https://www.epistle.email/updates/2026-12-08-shared-mailbox-keys", icon: "globe", wide: true },
       { label: "Get the apps", url: "https://epistle.email/app/", icon: "phone", wide: true }
     ],
     visual: "epistle-keys"
