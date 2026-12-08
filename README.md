@@ -2,13 +2,28 @@
 
 # Alexandria
 
-**Alexandria** is Martynas's own private search engine, named after the ancient library that tried to hold everything ever written. It runs at **https://alexandria.epistle.email** (live since 2026-10-26; the old name, search.jack-sally.com, redirects there).
+My own search engine, running on my own server at **https://alexandria.epistle.email**.
 It asks Google, Brave, DuckDuckGo, Wikipedia and 70+ other engines at once, merges the answers into one clean
 list, and none of them ever sees who searched. No ads, no tracking, no profile.
 
-Under the hood it is a fork of [SearXNG](https://github.com/searxng/searxng) (AGPL-3.0) with its own look, a start
-page full of widgets, and a Mail pill that opens your Epistle Inbox. It is a sibling of
-[Epistle](https://www.epistle.email): Google colours by day, Epistle's deep plum by night.
+> **Built on [SearXNG](https://github.com/searxng/searxng).** This repo is a fork of the open-source SearXNG
+> metasearch engine (AGPL-3.0). The search core is SearXNG's work. What I added is the Alexandria design and start
+> page, sign-in with my own mail service, and everything that runs it in production. Upstream's own README is kept
+> as [`README.rst`](README.rst).
+
+## What I built and run
+
+- **Hosting:** a Docker container on my own Linux server, deployed as a Portainer Git stack straight from this repo.
+  The image is built on the server with one script ([How a change gets live](#how-a-change-gets-live)).
+- **Network:** my own domain, behind my self-hosted reverse proxy with Let's Encrypt TLS; DNS on Cloudflare.
+- **Accounts:** single sign-on with my self-hosted mail service, Epistle: an OAuth-style code flow with PKCE, no
+  passwords stored here ([Alexandria account](#alexandria-account)).
+- **Privacy:** settings stay in the browser or a small SQLite database on my server; weather and photos are fetched
+  server-side, so browsers never talk to third parties.
+- **The look:** a full redesign of the SearXNG theme, a start page with widgets, search history and dark mode.
+  It is a sibling of [Epistle](https://www.epistle.email): Google colours by day, Epistle's deep plum by night.
+- **Staying current:** my changes live in a few separate files, so upstream SearXNG updates merge in cleanly
+  ([Updating from upstream](#updating-from-upstream-searxng)).
 
 <p align="center"><img src="docs/readme/screens.png" alt="Alexandria start page on a photo of the day, results in dark mode, the phone layout, the signed-in account menu with the Mail pill, and the preferences page" width="100%"></p>
 
@@ -118,7 +133,7 @@ PW=... node docs/readme/src/render.mjs                                # banner, 
 
 <p align="center"><img src="docs/readme/how-the-account-works.png" alt="Signed in to Epistle mail: the first Alexandria page hops to the webmail's /epistle/alexandria, which sends back a one-time code; Alexandria's server swaps it with epistle-api for the address and name, and you are signed in with no click. Not signed in: back as a guest, and Sign in opens the Epistle sign-in" width="100%"></p>
 
-There is no separate account: the Alexandria account **is the Epistle mailbox** (Martynas, 2026-10-24). How it works:
+There is no separate account: the Alexandria account **is the Epistle mailbox**. How it works:
 like an OAuth code flow with PKCE, without client secrets, and nothing to set up in Epistle beyond its images.
 
 | Piece | Where |
