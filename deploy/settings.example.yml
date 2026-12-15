@@ -5,7 +5,7 @@ use_default_settings: true
 
 server:
   secret_key: "change-me"          # openssl rand -hex 32
-  limiter: false                   # personal instance behind the reverse proxy
+  # limiter: on via SEARXNG_LIMITER=true in deploy/alexandria.portainer.yml (blocks scrapers, see limiter.toml)
   image_proxy: true
 
 search:

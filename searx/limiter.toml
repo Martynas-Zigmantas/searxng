@@ -13,10 +13,13 @@ ipv6_prefix = 48
 trusted_proxies = [
   '127.0.0.0/8',
   '::1',
-  # '192.168.0.0/16',
-  # '172.16.0.0/12',
-  # '10.0.0.0/8',
-  # 'fd00::/8',
+  # Alexandria: requests arrive from the reverse proxy on cloudrunner (192.168.178.25), which appends the
+  # visitor to X-Forwarded-For, through Docker (bridge addresses in 172.16/12). Without these every visitor
+  # would look like the proxy and share one rate limit.
+  '192.168.0.0/16',
+  '172.16.0.0/12',
+  '10.0.0.0/8',
+  'fd00::/8',
 ]
 
 [botdetection.ip_limit]
