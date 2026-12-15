@@ -18,10 +18,17 @@ type News = {
   text: string;
   facts?: string[];
   links?: { label: string; url: string; icon: keyof typeof GLYPH; wide?: boolean }[];
-  visual?: "epistle-apps" | "epistle-linux" | "epistle-keys";
+  visual?: "epistle-apps" | "epistle-linux" | "epistle-keys" | "christmas";
 };
 
 const NEWS: News[] = [
+  {
+    id: "2026-12-christmas",
+    date: "December 2026",
+    title: "Merry Christmas from Alexandria",
+    text: "Wishing you a cosy, happy Christmas and a bright New Year. Thank you for searching with Alexandria this year.",
+    visual: "christmas"
+  },
   {
     id: "2026-12-epistle-shared-mailbox-keys",
     date: "December 2026",
@@ -144,6 +151,14 @@ const visual = (kind: News["visual"], root: HTMLElement): string => {
     ${bubbles}
   </div>`;
   }
+  if (kind === "christmas") {
+    // a cartoon Santa hat in the snow (static/img/whatsnew/christmas.svg, drawn by brand/whatsnew/christmas.py)
+    const scene = esc(root.dataset.newsChristmas ?? "");
+    return `<div class="home-news-hero home-news-hero-christmas" style="background-image:url('${scene}')" aria-hidden="true">
+    <span class="home-news-badge home-news-badge-l">Merry Christmas</span>
+    <span class="home-news-badge home-news-badge-r">Happy New Year</span>
+  </div>`;
+  }
   if (kind === "epistle-keys") {
     // a sealed letter handing its key to the people who share the mailbox (static/img/whatsnew/shared-keys.svg)
     const scene = esc(root.dataset.newsKeys ?? "");
@@ -190,7 +205,7 @@ const renderCard = (news: HTMLElement, root: HTMLElement, place: () => void): vo
   news.innerHTML = `${visual(top.visual, root)}
     <div class="home-news-in">
       <span class="home-news-tag">What’s new</span>
-      <div class="home-news-head">${top.visual ? GLYPH.epistle : ""}<div><h3>${esc(top.title)}</h3><small>${esc(top.date)}</small></div></div>
+      <div class="home-news-head">${top.visual?.startsWith("epistle") ? GLYPH.epistle : ""}<div><h3>${esc(top.title)}</h3><small>${esc(top.date)}</small></div></div>
       <p class="home-news-text">${esc(top.text)}</p>
       ${facts}${links}
       ${earlier.length > 0 ? `<ul class="home-news-earlier" hidden>${older}</ul>` : ""}
