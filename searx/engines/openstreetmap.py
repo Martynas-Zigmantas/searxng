@@ -366,6 +366,7 @@ def get_links(result, user_language):
         links.append(
             {
                 'label': get_key_label(k, user_language),
+                'key': k,  # Alexandria: the OSM tag, for the Map tab's place card (the label is translated)
                 'url': url,
                 'url_label': url_label,
             }

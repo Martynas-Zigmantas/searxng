@@ -50,11 +50,13 @@
 {%- endif %}
 
 {#- the Map tab rebuilds this result as a place card (main/mapMode.ts) from these -#}
+{#- every value defaults: a result with links but none labelled "website" gave Jinja's Undefined, which tojson can't
+    write, and the whole results page answered 500 (2026-12-18, "munich asian food" on the Map tab) -#}
 <script type="application/json" class="map-card-data">{{ {
-  "title": result.title,
-  "url": result.url,
-  "address": result.address or {},
-  "osm": result.osm or {},
-  "website": (result.links|selectattr("label", "equalto", "website")|map(attribute="url")|first) if result.links else "",
+  "title": result.title|default("", true),
+  "url": result.url|default("", true),
+  "address": result.address|default({}, true),
+  "osm": result.osm|default({}, true),
+  "website": (result.links|selectattr("key", "in", ["website", "contact:website"])|map(attribute="url")|first|default("", true)) if result.links else "",
 } | tojson }}</script>
 {{- result_footer(result) }}
