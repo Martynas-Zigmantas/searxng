@@ -96,7 +96,7 @@ const renderList = (list: HTMLElement): void => {
     const ul = section.querySelector("ul") as HTMLElement;
     for (const item of entries) {
       const time =
-        item.t >= REAL_TIME ? new Date(item.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        item.t >= REAL_TIME ? new Date(item.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
       const row = el(`
         <li>
           <a href="${esc(searchUrl(item.q))}">${ICON.clock}<span class="history-q">${esc(item.q)}</span></a>

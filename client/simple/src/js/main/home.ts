@@ -107,7 +107,7 @@ const renderGreeting = (): void => {
   const now = new Date();
   const hour = now.getHours();
   const part = GREETINGS.find(([until]) => hour < until)?.[1] ?? "Good evening";
-  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   greeting.innerHTML = `<span class="home-greeting-hello">${part}</span><span class="home-greeting-time">${time}</span><span class="home-greeting-date">${date}</span>`;
 };
