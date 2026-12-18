@@ -201,6 +201,7 @@ class AccountsTestCase(SearxTestCase):
         self.assertEqual(data["state"], "ok")
         self.assertEqual(data["unseen"], 4)
         self.assertEqual(data["messages"][0]["from"], "Tomas")
+        self.assertEqual(data["account"], "m.z@koda.test")  # the card names whose Inbox it reads
         self.assertEqual(
             data["messages"][0]["url"], EPISTLE + "/epistle/jesus-is-god/m.z@koda.test/Mail/view#!/Mail/0/INBOX/13"
         )

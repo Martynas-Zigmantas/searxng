@@ -424,6 +424,9 @@ def mail():
         "unseen": int(data.get("unseen") or 0),
         "messages": [_letter(m, mailbox) for m in messages if isinstance(m, dict)],
         "inbox_url": mailbox + "/Mail/view#!/Mail/0/INBOX",
+        # whose Inbox this is: the account the webmail was signed in to when you signed in here (2026-12-18: the card
+        # said "all caught up" with plenty unread elsewhere; now it names the mailbox it reads)
+        "account": str(account.get("email") or ""),
         "compose_url": mailbox + "/Mail/view#!/Mail/0/new",
     }
     if len(_mail_cache) > 1000:

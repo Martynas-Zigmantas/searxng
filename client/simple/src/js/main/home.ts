@@ -420,7 +420,7 @@ const renderRecent = (card: HTMLElement): void => {
 /* -------------------------------------------------------------------- mail */
 
 type Letter = { from: string; email: string; subject: string; encrypted: boolean; date: string; url: string };
-type Mail = { state: string; unseen?: number; messages?: Letter[]; inbox_url?: string; compose_url?: string };
+type Mail = { state: string; unseen?: number; messages?: Letter[]; inbox_url?: string; compose_url?: string; account?: string };
 
 const MAIL_REFRESH_MS = 90_000;
 
@@ -459,9 +459,12 @@ const renderMail = async (card: HTMLElement): Promise<void> => {
   const open = esc(mail.inbox_url ?? "#");
   const head = `<h3>${ICON.mail}Inbox${
     unseen ? `<span class="home-mail-count">${unseen > 999 ? "999+" : unseen} unread</span>` : ""
-  }<a class="home-link-btn" href="${open}">Open Epistle</a></h3>`;
+  }<a class="home-link-btn" href="${open}">Open Epistle</a></h3>${
+    mail.account ? `<p class="home-mail-account">${esc(mail.account)}</p>` : ""
+  }`;
   if (letters.length === 0) {
-    card.innerHTML = `${head}<div class="home-mail-done"><span>✨</span><p><strong>You’re all caught up</strong>No unread letters in your Inbox.</p></div>`;
+    const whose = mail.account ? `${esc(mail.account)}’s Inbox` : "your Inbox";
+    card.innerHTML = `${head}<div class="home-mail-done"><span>✨</span><p><strong>You’re all caught up</strong>No unread letters in ${whose}.</p></div>`;
     return;
   }
   const rows = letters
