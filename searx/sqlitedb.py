@@ -195,6 +195,13 @@ class SQLiteAppl(abc.ABC):
         self.db_url: str = db_url
         self.properties: SQLiteProperties = SQLiteProperties(db_url)
         self._init_done: bool = False
+        # Alexandria (2026-12-18): init under a lock and mark it done only once the schema exists.  Upstream set
+        # _init_done first, so on a fresh DB the other threads of the first burst (the start page's shortcut icons
+        # after a restart) queried tables that didn't exist yet: "no such table: blob_map", HTTP 500.
+        # re-entrant: init() reaches itself again on this thread (self.properties -> a connection -> init);
+        # _init_running answers that inner call as the early flag used to, other threads wait for the end
+        self._init_lock: threading.RLock = threading.RLock()
+        self._init_running: bool = False
         self._DB: sqlite3.Connection | None = None
         self._compatibility()
         # atexit.register(self.tear_down)
@@ -335,8 +342,18 @@ class SQLiteAppl(abc.ABC):
 
         if self._init_done:
             return False
-        self._init_done = True
+        with self._init_lock:
+            if self._init_done or self._init_running:
+                return False
+            self._init_running = True
+            try:
+                self._init_db(conn)
+                self._init_done = True
+            finally:
+                self._init_running = False
+        return True
 
+    def _init_db(self, conn: sqlite3.Connection):
         logger.debug("init DB: %s", self.db_url)
         with conn:
             self.properties.init(conn)
@@ -350,8 +367,6 @@ class SQLiteAppl(abc.ABC):
             if ver != self.DB_SCHEMA:
                 raise sqlite3.DatabaseError("Expected DB schema v%s, DB schema is v%s" % (self.DB_SCHEMA, ver))
             logger.debug("DB_SCHEMA = %s", ver)
-
-        return True
 
     def create_schema(self, conn: sqlite3.Connection):
 
@@ -408,6 +423,8 @@ CREATE TABLE IF NOT EXISTS properties (
 
         self.db_url: str = db_url
         self._init_done: bool = False
+        self._init_lock: threading.RLock = threading.RLock()  # see SQLiteAppl.__init__
+        self._init_running: bool = False
         self._compatibility()
 
     def init(self, conn: sqlite3.Connection) -> bool:
@@ -415,11 +432,18 @@ CREATE TABLE IF NOT EXISTS properties (
 
         if self._init_done:
             return False
-        self._init_done = True
-        logger.debug("init properties of DB: %s", self.db_url)
-        res = conn.execute(self.SQL_TABLE_EXISTS)
-        if res.fetchone() is None:  # DB schema needs to be created
-            self.create_schema(conn)
+        with self._init_lock:
+            if self._init_done or self._init_running:
+                return False
+            self._init_running = True
+            try:
+                logger.debug("init properties of DB: %s", self.db_url)
+                res = conn.execute(self.SQL_TABLE_EXISTS)
+                if res.fetchone() is None:  # DB schema needs to be created
+                    self.create_schema(conn)
+                self._init_done = True
+            finally:
+                self._init_running = False
         return True
 
     def __call__(self, name: str, default: t.Any = None) -> t.Any:
