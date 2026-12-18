@@ -154,6 +154,18 @@ export default {
       192,
       192
     ),
+    // Alexandria: the iPhone home screen / Safari Favorites icon (180 x 180, Apple's size). Its own file name, so a
+    // phone that cached the old 100 px favicon.png as the touch icon fetches this one fresh (2026-12-18)
+    plg_svg2png(
+      [
+        {
+          src: `${PATH.brand}/apple-touch-icon.svg`, // square, no transparent corners: iOS rounds it itself
+          dest: `${PATH.dist}/img/apple-touch-icon-180.png`
+        }
+      ],
+      180,
+      180
+    ),
 
     // -- svg
     plg_svg2svg(

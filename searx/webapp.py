@@ -1266,6 +1266,20 @@ def favicon():
     )
 
 
+@app.route('/apple-touch-icon.png')
+@app.route('/apple-touch-icon-precomposed.png')
+def apple_touch_icon():
+    # iPhones ask the site root for these before reading the page's <link rel="apple-touch-icon"> (Safari Favorites,
+    # the home screen); they were 404s, so Safari kept whatever icon it had cached
+    theme = sxng_request.preferences.get_value("theme")
+    return send_from_directory(
+        os.path.join(app.root_path, settings['ui']['static_path'], 'themes', theme, 'img'),  # type: ignore
+        'apple-touch-icon-180.png',
+        mimetype='image/png',
+        max_age=86400,
+    )
+
+
 @app.route('/clear_cookies')
 def clear_cookies():
     accounts.forget_prefs()
