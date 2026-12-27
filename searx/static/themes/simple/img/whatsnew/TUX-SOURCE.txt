@@ -1,0 +1,3 @@
+tux.svg: Tux, the Linux mascot, by Larry Ewing (lewing@isc.tamu.edu) and The GIMP; vector version from
+https://commons.wikimedia.org/wiki/File:Tux.svg. Free to use and change with that credit.
+epistle-linux-look.webp: Epistle for Linux 0.6.24 on the test server, made-up people.

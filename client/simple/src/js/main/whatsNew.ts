@@ -18,10 +18,26 @@ type News = {
   text: string;
   facts?: string[];
   links?: { label: string; url: string; icon: keyof typeof GLYPH; wide?: boolean }[];
-  visual?: "epistle-apps" | "epistle-linux" | "epistle-keys" | "christmas";
+  visual?: "epistle-linux-look" | "epistle-apps" | "epistle-linux" | "epistle-keys" | "christmas";
 };
 
 const NEWS: News[] = [
+  {
+    id: "2026-12-epistle-linux-look",
+    date: "December 2026",
+    title: "Epistle for Linux has a new look",
+    text: "Our Linux mail app is now laid out like the webmail: one bar across the top with search, your letters on the left, and the letter you read or write on the right.",
+    facts: [
+      "Letters you write get a sheet of their own",
+      "Passwords of other email accounts stay in your computer’s keyring",
+      "Updates with your system, on every distro"
+    ],
+    links: [
+      { label: "Get it for Linux", url: "https://www.epistle.email/linux", icon: "laptop", wide: true },
+      { label: "Read more", url: "https://www.epistle.email/updates/2026-12-28-linux-new-look", icon: "globe", wide: true }
+    ],
+    visual: "epistle-linux-look"
+  },
   {
     id: "2026-12-christmas",
     date: "December 2026",
@@ -138,6 +154,15 @@ const DISTROS: [string, string][] = [
 ];
 
 const visual = (kind: News["visual"], root: HTMLElement): string => {
+  if (kind === "epistle-linux-look") {
+    // the real app (static/img/whatsnew/epistle-linux-look.webp) next to Tux (tux.svg, by Larry Ewing and The GIMP)
+    const shot = esc(root.dataset.newsLook ?? "");
+    const tux = esc(root.dataset.newsTux ?? "");
+    return `<div class="home-news-hero home-news-hero-look" aria-hidden="true">
+    <img class="home-news-look" src="${shot}" alt="" loading="eager" decoding="async">
+    <img class="home-news-tux" src="${tux}" alt="" loading="eager" decoding="async">
+  </div>`;
+  }
   if (kind === "epistle-linux") {
     const base = esc(root.dataset.newsDistros ?? "");
     const sky = esc(root.dataset.newsSky ?? "");
